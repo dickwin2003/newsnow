@@ -23,13 +23,6 @@ export const originSources = {
       },
     },
   },
-  "zhihu": {
-    name: "知乎",
-    type: "hottest",
-    column: "china",
-    color: "blue",
-    home: "https://www.zhihu.com",
-  },
   "weibo": {
     name: "微博",
     title: "实时热搜",
@@ -239,18 +232,6 @@ export const originSources = {
       },
     },
   },
-  "bilibili": {
-    name: "哔哩哔哩",
-    color: "blue",
-    home: "https://www.bilibili.com",
-    sub: {
-      "hot-search": {
-        title: "热搜",
-        column: "china",
-        type: "hottest",
-      },
-    },
-  },
   "kuaishou": {
     name: "快手",
     type: "hottest",
@@ -300,6 +281,29 @@ export const originSources = {
   //     },
   //   },
   // },
+  // cloudflare pages cannot access
+  "zhihu": {
+    name: "知乎",
+    type: "hottest",
+    column: "china",
+    color: "blue",
+    disable: true,
+    home: "https://www.zhihu.com",
+  },
+  // cloudflare pages cannot access
+  "bilibili": {
+    name: "哔哩哔哩",
+    color: "blue",
+    disable: true,
+    home: "https://www.bilibili.com",
+    sub: {
+      "hot-search": {
+        title: "热搜",
+        column: "china",
+        type: "hottest",
+      },
+    },
+  },
 } as const satisfies Record<string, OriginSource>
 
 export const sources = genSources()
