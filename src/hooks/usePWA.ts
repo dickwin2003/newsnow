@@ -1,15 +1,14 @@
 import { useRegisterSW } from "virtual:pwa-register/react"
+import { useEffect, useRef } from "react"
 import { useMount } from "react-use"
 import { useToast } from "./useToast"
 
 export function usePWA() {
   const toaster = useToast()
   const { updateServiceWorker, needRefresh: [needRefresh] } = useRegisterSW()
+  const updatingRef = useRef(false)
 
   useMount(async () => {
-    const update = () => {
-      updateServiceWorker().then(() => localStorage.setItem("updated", "1"))
-    }
     await delay(1000)
     if (localStorage.getItem("updated")) {
       localStorage.removeItem("updated")
@@ -21,22 +20,31 @@ export function usePWA() {
           },
         },
       })
-    } else if (needRefresh) {
-      if (!navigator) return
-
-      if ("connection" in navigator && !navigator.onLine) return
-
-      const resp = await myFetch("/latest")
-
-      if (resp.v && resp.v !== Version) {
-        toaster("有更新，5 秒后自动更新", {
-          action: {
-            label: "立刻更新",
-            onClick: update,
-          },
-          onDismiss: update,
-        })
-      }
     }
   })
+
+  useEffect(() => {
+    if (!needRefresh || updatingRef.current) return
+    if ("connection" in navigator && !navigator.onLine) return
+
+    updatingRef.current = true
+    const update = () => {
+      updateServiceWorker(true).then(() => localStorage.setItem("updated", "1"))
+    }
+    const timer = setTimeout(update, 5000)
+    toaster("发现新版本，5 秒后自动更新", {
+      action: {
+        label: "立刻更新",
+        onClick: () => {
+          clearTimeout(timer)
+          update()
+        },
+      },
+      onDismiss: () => {
+        clearTimeout(timer)
+        update()
+      },
+    })
+    return () => clearTimeout(timer)
+  }, [needRefresh, toaster, updateServiceWorker])
 }
