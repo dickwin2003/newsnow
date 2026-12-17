@@ -9,9 +9,20 @@ interface Res {
   }
 }
 
+function getSetCookies(headers: Headers): string[] {
+  if (typeof (headers as any).getSetCookie === "function") {
+    return (headers as any).getSetCookie()
+  }
+  const raw = headers.get("set-cookie")
+  if (!raw) return []
+  // Fallback for runtimes without getSetCookie(): split combined header on `, name=`.
+  return raw.split(/,\s*(?=[^;,\s]+=)/)
+}
+
 export default defineSource(async () => {
   const url = "https://www.douyin.com/aweme/v1/web/hot/search/list/?device_platform=webapp&aid=6383&channel=channel_pc_web&detail_list=1"
-  const cookie = (await $fetch.raw("https://www.douyin.com/passport/general/login_guiding_strategy/?aid=6383")).headers.getSetCookie()
+  const cookieRes = await $fetch.raw("https://login.douyin.com/")
+  const cookie = getSetCookies(cookieRes.headers)
   const res: Res = await myFetch(url, {
     headers: {
       cookie: cookie.join("; "),
